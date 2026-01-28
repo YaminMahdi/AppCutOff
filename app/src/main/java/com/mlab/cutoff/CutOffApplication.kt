@@ -1,12 +1,11 @@
 package com.mlab.cutoff
 
 import android.app.Application
-import com.mlab.cutoff.utils.SharedPreferenceUtils
+import com.mlab.cutoff.utils.DataStoreUtils
 
 class CutOffApplication: Application() {
-
-    val preference by lazy {
-        SharedPreferenceUtils(this)
+    val datastore by lazy {
+        DataStoreUtils(this)
     }
 
     override fun onCreate() {

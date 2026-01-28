@@ -1,28 +1,28 @@
 package com.mlab.cutoff.model
 
-import android.content.Context
-import androidx.compose.ui.graphics.ImageBitmap
-import com.mlab.cutoff.service.AppPackageService
-
-
 data class App(
     val name: String,
     val packageName: String,
     val isEnabled: Boolean
 ) {
-    val icon: ImageBitmap?
-        get() = _cachedIcons[packageName]
 
-    suspend fun cacheIcon(context: Context): ImageBitmap? {
-        return _cachedIcons[packageName] ?: AppPackageService.getIconForPackage(
-            context,
-            packageName
-        )?.apply {
-            _cachedIcons[packageName] = this
-        }
+    override fun hashCode(): Int {
+        var result = isEnabled.hashCode()
+        result = 31 * result + name.hashCode()
+        result = 31 * result + packageName.hashCode()
+        return result
     }
 
-    companion object {
-        private val _cachedIcons = mutableMapOf<String, ImageBitmap>()
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as App
+
+        if (isEnabled != other.isEnabled) return false
+        if (name != other.name) return false
+        if (packageName != other.packageName) return false
+
+        return true
     }
 }
