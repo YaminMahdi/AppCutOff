@@ -1,15 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="18 18 72 72">
   <defs>
-    <clipPath id="half0"><path d="M0,0H121.6L0,121.6Z"/></clipPath>
-    <clipPath id="half1"><path d="M134.4,0H200V200H0V134.4Z"/></clipPath>
+    <linearGradient id="ice" x1="53" y1="53" x2="77" y2="77" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7AD7FF"/><stop offset="1" stop-color="#1E88F0"/></linearGradient>
   </defs>
   <rect x="18" y="18" width="72" height="72" rx="17" fill="#FFFFFF"/>
   <g transform="translate(14 14) scale(0.8)">
     <path d="M32,25H40A7,7 0 0 1 47,32V40A7,7 0 0 1 40,47H32A7,7 0 0 1 25,40V32A7,7 0 0 1 32,25Z" fill="#17191C"/>
     <path d="M60,25H68A7,7 0 0 1 75,32V40A7,7 0 0 1 68,47H60A7,7 0 0 1 53,40V32A7,7 0 0 1 60,25Z" fill="#17191C"/>
     <path d="M32,53H40A7,7 0 0 1 47,60V68A7,7 0 0 1 40,75H32A7,7 0 0 1 25,68V60A7,7 0 0 1 32,53Z" fill="#17191C"/>
-    <path d="M60.5,54.5H67.5A6,6 0 0 1 73.5,60.5V67.5A6,6 0 0 1 67.5,73.5H60.5A6,6 0 0 1 54.5,67.5V60.5A6,6 0 0 1 60.5,54.5Z" fill="none" stroke="#FF5A45" stroke-width="4" clip-path="url(#half0)"/>
-    <path d="M60.5,54.5H67.5A6,6 0 0 1 73.5,60.5V67.5A6,6 0 0 1 67.5,73.5H60.5A6,6 0 0 1 54.5,67.5V60.5A6,6 0 0 1 60.5,54.5Z" fill="none" stroke="#FF5A45" stroke-width="4" clip-path="url(#half1)"/>
-    <path d="M53.5,74.5L74.5,53.5" fill="none" stroke="#FF5A45" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M60.5,53H69.5A7.5,7.5 0 0 1 77,60.5V69.5A7.5,7.5 0 0 1 69.5,77H60.5A7.5,7.5 0 0 1 53,69.5V60.5A7.5,7.5 0 0 1 60.5,53Z" fill="url(#ice)"/>
+    <path d="M65.00,73.60L65.00,56.40M57.55,69.30L72.45,60.70M57.55,60.70L72.45,69.30M67.19,71.66L65.00,69.47L62.81,71.66M60.33,70.23L61.13,67.24L58.14,66.43M58.14,63.57L61.13,62.76L60.33,59.77M62.81,58.34L65.00,60.53L67.19,58.34M69.67,59.77L68.87,62.76L71.86,63.57M71.86,66.43L68.87,67.24L69.67,70.23" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 </svg>
