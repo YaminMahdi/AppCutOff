@@ -2,13 +2,11 @@ package com.mlab.cutoff.service
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalContext
 import androidx.core.graphics.drawable.toBitmap
 import com.mlab.cutoff.model.App
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +20,7 @@ object AppPackageService {
         val packageManager = context.packageManager
 
         return withContext(Dispatchers.Default) {
-            packageManager.getInstalledPackages(PackageManager.GET_META_DATA)
+            packageManager.getInstalledPackages(0)
                 .filter(packageInfoFilter).map(PackageInfo::packageName)
         }
     }
@@ -30,23 +28,6 @@ object AppPackageService {
     suspend fun getIconForPackage(context: Context, packageName: String): ImageBitmap? {
         val packageManager = context.packageManager
         return withContext(Dispatchers.IO) {
-            try {
-                packageManager.getPackageInfo(packageName, 0)
-                    ?.applicationInfo
-                    ?.loadIcon(packageManager)
-                    ?.toBitmap()?.asImageBitmap()
-            } catch (e: Exception) {
-                e.printStackTrace()
-                null
-            }
-        }
-    }
-
-    @Composable
-    fun rememberIconForPackage(packageName: String): ImageBitmap? {
-        val context = LocalContext.current
-        val packageManager = context.packageManager
-        return remember {
             try {
                 packageManager.getPackageInfo(packageName, 0)
                     ?.applicationInfo
@@ -70,6 +51,7 @@ object AppPackageService {
                             name = applicationInfo.loadLabel(packageManager).toString(),
                             packageName = packageInfo.packageName,
                             isEnabled = applicationInfo.enabled,
+                            isSystem = applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM != 0,
                         )
                     }
                 }

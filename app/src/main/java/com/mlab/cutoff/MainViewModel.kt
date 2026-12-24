@@ -12,6 +12,7 @@ import com.mlab.cutoff.service.CombinedState
 import com.mlab.cutoff.utils.PrefKeys
 import com.mlab.cutoff.utils.datastore
 import com.mlab.cutoff.utils.mapAsync
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,6 +24,7 @@ import kotlinx.coroutines.launch
 class MainViewModel : ViewModel() {
 
     private val _installedApps = MutableStateFlow<List<App>>(listOf())
+    private var loadAppsJob: Job? = null
     val installedApps = _installedApps.asStateFlow()
 
     val infoFlow = MutableSharedFlow<String>()
@@ -56,14 +58,13 @@ class MainViewModel : ViewModel() {
     }
 
     fun getInstalledApps(context: Context) {
+        loadAppsJob?.cancel()
         _installedApps.value = listOf()
-        viewModelScope.launch {
+        loadAppsJob = viewModelScope.launch {
             _installedApps.value =
                 AppPackageService.getInstalledPackages(context).mapAsync { packageName ->
-                    AppPackageService.getDetailsForPackage(context, packageName)?.also {
-                        _installedApps.value += it
-                    }
-                }.filterNotNull()
+                    AppPackageService.getDetailsForPackage(context, packageName)
+                }.filterNotNull().sortedBy { it.name.lowercase() }
         }
     }
 
