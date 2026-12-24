@@ -37,12 +37,12 @@ class MainViewModel : ViewModel() {
             initialValue = listOf()
         )
 
-    fun addPreSelected(apps: List<App>) {
+    /** Replaces the saved list, so apps missing from [apps] are removed from it. */
+    fun setPreSelected(apps: List<App>) {
         viewModelScope.launch {
             datastore.saveAsync(
                 key = PrefKeys.APPS,
-                value = AppList((preSelectedApps.value + apps).distinctBy { it.packageName }
-                    .sortedBy { it.name })
+                value = AppList(apps.sortedBy { it.name.lowercase() })
             )
         }
     }

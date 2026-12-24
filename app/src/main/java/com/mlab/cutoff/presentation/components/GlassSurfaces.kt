@@ -94,6 +94,7 @@ fun GlassScope.GlassPillButton(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     prominent: Boolean = true,
+    enabled: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
@@ -108,11 +109,12 @@ fun GlassScope.GlassPillButton(
                 scale = scale,
                 appearance = ButtonGlass,
             )
-            .clickable(interactionSource, indication = null, role = Role.Button, onClick = onClick),
+            .clickable(interactionSource, indication = null, enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(
-            LocalContentColor provides if (prominent) colors.onPrimary else colors.onSurface
+            LocalContentColor provides
+                (if (prominent) colors.onPrimary else colors.onSurface).copy(alpha = if (enabled) 1f else 0.5f)
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 24.dp),

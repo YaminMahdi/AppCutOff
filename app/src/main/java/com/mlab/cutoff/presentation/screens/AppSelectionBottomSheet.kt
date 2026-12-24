@@ -211,6 +211,8 @@ fun AppSelectionContent(
                     )
                     GlassPillButton(
                         text = "Save",
+                        // Saving replaces the list, so wait until the apps have loaded.
+                        enabled = allApps.isNotEmpty(),
                         onClick = { onSave(allApps.filter { it.packageName in selectedApps }) },
                         modifier = Modifier.weight(1f),
                     )

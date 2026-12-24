@@ -49,8 +49,8 @@ class MainActivity : ComponentActivity() {
                         else
                             viewModel.disableApp(app, shizukuState)
                     },
-                    onAddPreSelectedClick = {
-                        viewModel.addPreSelected(it)
+                    onSaveSelection = {
+                        viewModel.setPreSelected(it)
                     }
                 )
             }

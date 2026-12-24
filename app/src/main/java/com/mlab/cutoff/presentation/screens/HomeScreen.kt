@@ -45,7 +45,7 @@ fun HomeScreen(
     preselectedApps: List<App>,
     allApps: List<App>,
     onAddClick: () -> Unit,
-    onAddPreSelectedClick: (List<App>) -> Unit,
+    onSaveSelection: (List<App>) -> Unit,
     onToggleAppState: (App, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -72,7 +72,7 @@ fun HomeScreen(
             onDismiss = { showBottomSheet = false },
             onSave = { selectedApps ->
                 showBottomSheet = false
-                onAddPreSelectedClick(selectedApps)
+                onSaveSelection(selectedApps)
             }
         )
     }
