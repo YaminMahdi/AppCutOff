@@ -1,0 +1,58 @@
+# Cut Off
+
+An Android app for quickly disabling and re-enabling other apps, without root.
+Pick the apps you want to control, then switch each one on or off from a single screen.
+
+Cut Off runs `pm enable` and `pm disable-user` through [Shizuku](https://shizuku.rikka.app/).
+A disabled app can't run or appear in the launcher, but it stays installed and keeps its data.
+
+## Features
+
+- Lists all installed apps, including system and disabled ones
+- Search by app name or package name
+- Remembers your selected apps
+- Shows Shizuku's status, with shortcuts to install it, start it or grant permission
+
+## Requirements
+
+- Android 7.0 (API 24) or newer
+- [Shizuku](https://shizuku.rikka.app/) v11 or newer, installed and running
+
+## Usage
+
+1. Install and start Shizuku.
+2. Open Cut Off and grant it Shizuku permission.
+3. Tap **+**, select apps and tap **Save**.
+4. Use the switch beside an app to disable or enable it.
+
+> [!WARNING]
+> Disabling system apps can break your device. Only disable apps you recognise.
+
+If you uninstall Cut Off while an app is disabled, that app stays disabled.
+Re-enable it from Android settings or with `adb shell pm enable <package>`.
+
+## Building
+
+You need JDK 17 or newer and Android SDK Platform 37.2. Set `ANDROID_HOME`, or put
+`sdk.dir=/path/to/Android/Sdk` in `local.properties`, then run:
+
+```sh
+./gradlew assembleDebug
+```
+
+The APK is written to `app/build/outputs/apk/debug/`. To install it on a connected device:
+
+```sh
+./gradlew installDebug
+```
+
+## Permissions
+
+| Permission | Why it's needed |
+| --- | --- |
+| `QUERY_ALL_PACKAGES` | Lists every installed app on Android 11 and newer. Google Play restricts this permission and requires a declaration. |
+| Shizuku | Enables and disables apps. |
+
+## Built with
+
+Kotlin, Jetpack Compose (Material 3), DataStore and Shizuku.
