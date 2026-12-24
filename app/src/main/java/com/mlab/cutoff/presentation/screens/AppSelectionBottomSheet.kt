@@ -1,5 +1,6 @@
 package com.mlab.cutoff.presentation.screens
 
+import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -50,6 +52,9 @@ import com.mlab.cutoff.presentation.components.PanelGlass
 import dev.supergooey.materialglass.components.GlassButtonGroup
 import dev.supergooey.materialglass.components.GlassButtonSize
 import dev.supergooey.materialglass.glass.GlassScope
+
+// Without blur behind it (below Android 12), the sheet has to be more opaque to stay readable.
+private val SheetAlpha = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 0.7f else 0.92f
 
 private val AppTabs = listOf("User", "System")
 
@@ -66,7 +71,8 @@ fun AppSelectionBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = Color.Transparent,
+        scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.2f),
         dragHandle = null,
         // The backdrop runs behind the navigation bar; the content pads itself.
         contentWindowInsets = { WindowInsets(0) },
@@ -107,7 +113,7 @@ fun AppSelectionContent(
     val listStates = List(AppTabs.size) { rememberLazyListState() }
 
     GlassScope(modifier.fillMaxWidth()) {
-        GlassBackground(Modifier.fillMaxSize())
+        GlassBackground(Modifier.fillMaxSize(), baseAlpha = SheetAlpha)
 
         Column(Modifier.fillMaxSize()) {
             Row(

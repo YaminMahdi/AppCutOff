@@ -152,8 +152,8 @@ internal val GlassShaderSource = """
         // shows through tinted. That's most of a big button, and it skips
         // the four SDF passes sceneNormal takes. Same output as below.
         if (d > bevelWidth + eps) {
-            half3 seen = background.eval(point).rgb;
-            return half4(mix(seen, half3(tint.rgb), tint.a), 1.0);
+            half4 seen = background.eval(point);
+            return half4(mix(seen.rgb, half3(tint.rgb), tint.a), mix(seen.a, 1.0, tint.a));
         }
 
         float3 n = sceneNormal(point);
@@ -165,7 +165,8 @@ internal val GlassShaderSource = """
         float2 offset = refracted.xy * strength;
         float2 abOffset = refracted.xy * aberration;
         half r = background.eval(point + offset + abOffset).r;
-        half g = background.eval(point + offset).g;
+        half4 center = background.eval(point + offset);
+        half g = center.g;
         half b = background.eval(point + offset - abOffset).b;
         half3 refracted_color = half3(r, g, b);
 
@@ -178,9 +179,11 @@ internal val GlassShaderSource = """
         float axis = dot(rimDir, lightDir);
         float directional = pow(abs(axis), rimSharpness);
         float rim = fresnel * (rimFloor + (1.0 - rimFloor) * directional) * rimStrength;
+        // Premultiplied, so glass over a translucent backdrop stays translucent.
         half3 lit = clamp(tinted_color + half3(rim), 0.0, 1.0);
+        half alpha = max(mix(center.a, 1.0, tint.a), max(lit.r, max(lit.g, lit.b)));
 
-        return mix(half4(0.0), half4(lit, 1.0), mask);
+        return mix(half4(0.0), half4(lit, alpha), mask);
     }
 """.trimIndent()
 

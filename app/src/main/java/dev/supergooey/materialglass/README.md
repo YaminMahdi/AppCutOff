@@ -6,3 +6,4 @@ Local changes:
 
 - `GlassScopeNode` draws translucent shapes below Android 14, where the glass shader isn't supported.
 - `GlassButtonDefaults.kt` holds only the shared parts of upstream's `GlassSplitButton.kt`.
+- `GlassShader` keeps the backdrop's alpha, so glass also works on a translucent sheet.

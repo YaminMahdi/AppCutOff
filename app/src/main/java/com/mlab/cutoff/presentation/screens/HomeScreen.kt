@@ -1,5 +1,6 @@
 package com.mlab.cutoff.presentation.screens
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
@@ -50,6 +52,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier
 ) {
     var showBottomSheet by remember { mutableStateOf(false) }
+    val blurRadius by animateDpAsState(if (showBottomSheet) 16.dp else 0.dp, label = "blur")
 
     HomeContent(
         state = shizukuState,
@@ -62,7 +65,8 @@ fun HomeScreen(
             showBottomSheet = true
         },
         onToggleAppState = onToggleAppState,
-        modifier = modifier,
+        // Frosts the screen behind the translucent sheet (no effect below Android 12).
+        modifier = modifier.blur(blurRadius),
     )
 
     if (showBottomSheet) {

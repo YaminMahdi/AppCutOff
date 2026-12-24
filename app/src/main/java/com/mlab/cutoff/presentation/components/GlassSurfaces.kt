@@ -40,13 +40,17 @@ val PanelGlass = GlassAppearance(strength = 80f, aberration = 16f, blurRadius = 
 
 private val ButtonGlass = GlassAppearance(strength = 80f, aberration = 16f, blurRadius = 4.dp).sizedFor(56.dp)
 
-/** Soft color pools in the theme's colors, giving the glass something to bend. */
+/**
+ * Soft color pools in the theme's colors, giving the glass something to bend.
+ *
+ * @param baseAlpha how opaque the surface under the pools is; below 1, what's behind shows through.
+ */
 @Composable
-fun GlassBackground(modifier: Modifier = Modifier) {
+fun GlassBackground(modifier: Modifier = Modifier, baseAlpha: Float = 1f) {
     val colors = MaterialTheme.colorScheme
     Box(
         modifier.drawBehind {
-            drawRect(colors.surface)
+            drawRect(colors.surface.copy(alpha = baseAlpha))
             fun pool(color: Color, x: Float, y: Float, radius: Float) {
                 val center = Offset(size.width * x, size.height * y)
                 val r = size.width * radius
