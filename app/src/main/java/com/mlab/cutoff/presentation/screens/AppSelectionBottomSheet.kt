@@ -209,7 +209,11 @@ fun AppSelectionContent(
                 Column {
                     GlassSearchField(
                         query = searchQuery,
-                        onQueryChange = { searchQuery = it },
+                        onQueryChange = { query ->
+                            searchQuery = query
+                            // The lists would otherwise stay on the app that was at the top.
+                            listStates.forEach { it.requestScrollToItem(0) }
+                        },
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = SearchGap),
                     )
 
