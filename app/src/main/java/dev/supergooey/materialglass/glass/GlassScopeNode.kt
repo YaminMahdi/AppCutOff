@@ -115,7 +115,9 @@ internal class GlassScopeNode(
         val root = coordinates?.takeIf { it.isAttached } ?: return
         for (member in batchElements(root).flatMap { it.members }) {
             val shape = member.bounds.toPath()
-            drawPath(shape, member.bounds.tint.copy(alpha = maxOf(member.bounds.tint.alpha, FrostedMinAlpha)))
+            if ((member.node.appearance ?: appearance).edgeOnly.not()) {
+                drawPath(shape, member.bounds.tint.copy(alpha = maxOf(member.bounds.tint.alpha, FrostedMinAlpha)))
+            }
             drawPath(shape, Color.White.copy(alpha = 0.25f), style = Stroke(1.dp.toPx()))
             drawMemberContent(member)
         }

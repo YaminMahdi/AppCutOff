@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -48,13 +49,24 @@ import com.mlab.cutoff.model.App
 import com.mlab.cutoff.presentation.components.AppSelectionItem
 import com.mlab.cutoff.presentation.components.GlassBackground
 import com.mlab.cutoff.presentation.components.GlassPillButton
+import com.mlab.cutoff.presentation.components.GlassSheetEdge
 import com.mlab.cutoff.presentation.components.PanelGlass
 import dev.supergooey.materialglass.components.GlassButtonGroup
+import dev.supergooey.materialglass.components.GlassButtonGroupDefaults
 import dev.supergooey.materialglass.components.GlassButtonSize
 import dev.supergooey.materialglass.glass.GlassScope
 
 // Without blur behind it (below Android 12), the sheet has to be more opaque to stay readable.
-private val SheetAlpha = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 0.7f else 0.92f
+private val SheetAlpha = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 0.7f else 0.97f
+
+private val SheetCornerRadius = 32.dp
+private val SearchHeight = 56.dp
+private val SearchGap = 12.dp
+
+// The list scrolls under the tabs and ends behind the middle of the search bar, where the
+// pill is widest and hides the cut.
+private val ListTop = SearchGap + SearchHeight / 2
+private val ControlsHeight = SearchGap + SearchHeight + SearchGap + GlassButtonSize.Small.height
 
 private val AppTabs = listOf("User", "System")
 
@@ -71,6 +83,7 @@ fun AppSelectionBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         modifier = modifier,
+        shape = RoundedCornerShape(topStart = SheetCornerRadius, topEnd = SheetCornerRadius),
         containerColor = Color.Transparent,
         scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.2f),
         dragHandle = null,
@@ -114,6 +127,7 @@ fun AppSelectionContent(
 
     GlassScope(modifier.fillMaxWidth()) {
         GlassBackground(Modifier.fillMaxSize(), baseAlpha = SheetAlpha)
+        GlassSheetEdge(SheetCornerRadius)
 
         Column(Modifier.fillMaxSize()) {
             Row(
@@ -143,27 +157,6 @@ fun AppSelectionContent(
                 }
             }
 
-            GlassSearchField(
-                query = searchQuery,
-                onQueryChange = { searchQuery = it },
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            )
-
-            GlassButtonGroup(
-                checked = AppTabs.indices.map { it == selectedTab },
-                onCheckedChange = { index, _ -> selectedTab = index },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                size = GlassButtonSize.Small,
-                role = Role.RadioButton,
-            ) { index ->
-                Text(
-                    if (allApps.isEmpty()) AppTabs[index] else "${AppTabs[index]} (${appsByTab[index].size})",
-                    maxLines = 1,
-                )
-            }
-
             val apps = appsByTab[selectedTab]
             Box(
                 modifier = Modifier
@@ -183,8 +176,15 @@ fun AppSelectionContent(
 
                     else -> LazyColumn(
                         state = listStates[selectedTab],
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 128.dp),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = ListTop),
+                        contentPadding = PaddingValues(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = ControlsHeight - ListTop + 12.dp,
+                            bottom = 128.dp,
+                        ),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         items(apps, key = { it.packageName }) { app ->
@@ -198,6 +198,33 @@ fun AppSelectionContent(
                                 },
                             )
                         }
+                    }
+                }
+
+                // After the list, so the controls floating over it get the touches.
+                Column {
+                    GlassSearchField(
+                        query = searchQuery,
+                        onQueryChange = { searchQuery = it },
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = SearchGap),
+                    )
+
+                    GlassButtonGroup(
+                        checked = AppTabs.indices.map { it == selectedTab },
+                        onCheckedChange = { index, _ -> selectedTab = index },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        size = GlassButtonSize.Small,
+                        role = Role.RadioButton,
+                        // Rows scroll underneath, so blur and tint enough to keep the labels readable.
+                        appearance = GlassButtonGroupDefaults.appearance(GlassButtonSize.Small).copy(blurRadius = 12.dp),
+                        tintAlpha = 0.9f,
+                    ) { index ->
+                        Text(
+                            if (allApps.isEmpty()) AppTabs[index] else "${AppTabs[index]} (${appsByTab[index].size})",
+                            maxLines = 1,
+                        )
                     }
                 }
 
@@ -243,7 +270,7 @@ private fun GlassScope.GlassSearchField(
         cursorBrush = SolidColor(colors.primary),
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .height(SearchHeight)
             .glass(cornerRadius = 28.dp, tint = colors.surface.copy(alpha = 0.5f), appearance = PanelGlass),
         decorationBox = { textField ->
             Row(

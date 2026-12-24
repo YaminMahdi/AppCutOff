@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -29,14 +30,28 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.supergooey.materialglass.glass.GlassAppearance
+import dev.supergooey.materialglass.glass.GlassCorners
 import dev.supergooey.materialglass.glass.GlassScope
 import dev.supergooey.materialglass.glass.sizedFor
 
 /** Glass for larger panels: blurred enough that text stays readable over scrolling content. */
 val PanelGlass = GlassAppearance(strength = 80f, aberration = 16f, blurRadius = 12.dp).sizedFor(72.dp)
+
+// Bends too little to reach the sheet's text and rows, which would show up mirrored in the edge.
+private val EdgeGlass = GlassAppearance(
+    bevelWidth = 10.dp,
+    extrusion = 3.dp,
+    strength = 12f,
+    aberration = 3f,
+    blurRadius = 4.dp,
+    edgeOnly = true,
+)
 
 private val ButtonGlass = GlassAppearance(strength = 80f, aberration = 16f, blurRadius = 4.dp).sizedFor(56.dp)
 
@@ -87,6 +102,27 @@ fun FrostedCard(
             )
         ),
         content = content,
+    )
+}
+
+/** A glass edge along the top, rounded corners and sides of the sheet that fills this scope. */
+@Composable
+fun GlassScope.GlassSheetEdge(cornerRadius: Dp, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .fillMaxSize()
+            // Runs past the bottom, where the sheet meets the screen edge, so no bevel shows there.
+            .layout { measurable, constraints ->
+                val height = constraints.maxHeight
+                val placeable = measurable.measure(
+                    Constraints.fixed(constraints.maxWidth, height + (EdgeGlass.bevelWidth * 2).roundToPx())
+                )
+                layout(placeable.width, height) { placeable.place(0, 0) }
+            }
+            .glass(
+                corners = GlassCorners(topStart = cornerRadius, topEnd = cornerRadius, bottomEnd = 0.dp, bottomStart = 0.dp),
+                appearance = EdgeGlass,
+            )
     )
 }
 

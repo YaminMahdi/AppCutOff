@@ -11,6 +11,9 @@ import androidx.compose.ui.unit.lerp
  * (chromatic aberration, in px at full refraction), and how much the backdrop
  * is blurred before it's refracted (0 = sharp). Set on a [GlassScope], or per
  * glass element to override it.
+ *
+ * [edgeOnly] draws just the bevel, fading out inward, to give an edge to a
+ * surface that is already drawn.
  */
 data class GlassAppearance(
     val bevelWidth: Dp = 20.dp,
@@ -18,6 +21,7 @@ data class GlassAppearance(
     val strength: Float = 100f,
     val aberration: Float = 32f,
     val blurRadius: Dp = 2.dp,
+    val edgeOnly: Boolean = false,
 )
 
 /**

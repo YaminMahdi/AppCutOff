@@ -48,6 +48,8 @@ internal val GlassShaderSource = """
     uniform float rimSharpness;
     uniform float rimStrength;
     uniform float rimFloor;
+    // 1 = draw only the bevel (see GlassAppearance.edgeOnly).
+    uniform float edgeOnly;
 
     const int MAX_GLASS = $MAX_GLASS_SHAPES;
     const float eps = 2.0;
@@ -146,6 +148,12 @@ internal val GlassShaderSource = """
         if (mask <= 0.0) {
             return half4(0.0);
         }
+        if (edgeOnly > 0.0) {
+            if (d >= bevelWidth) {
+                return half4(0.0);
+            }
+            mask *= 1.0 - smoothstep(0.3, 1.0, d / bevelWidth);
+        }
 
         // Past the bevel (and the normal's sampling step) the surface is
         // flat: no refraction, aberration or rim, so the background just
@@ -203,6 +211,7 @@ internal fun RuntimeShader.setGlassAppearanceUniforms(
     setFloatUniform("rimSharpness", 4f)
     setFloatUniform("rimStrength", 1f)
     setFloatUniform("rimFloor", 0.15f)
+    setFloatUniform("edgeOnly", if (appearance.edgeOnly) 1f else 0f)
 }
 
 // Flattens up to MAX_GLASS_SHAPES shapes into the shader's fixed-size
