@@ -32,6 +32,7 @@ fun GlassScope.CombinedStateCard(
     onStartShizukuService: () -> Unit = {},
     onRequestPermission: () -> Unit = {},
 ) {
+    val haptics = rememberHaptics()
     val colors = MaterialTheme.colorScheme
     val (title, icon, color) = when {
         state.isReady -> Triple("Shizuku is ready", Icons.Rounded.CheckCircle, colors.primary)
@@ -72,7 +73,7 @@ fun GlassScope.CombinedStateCard(
             }
         }
         action?.let { (label, onClick) ->
-            Button(onClick = onClick) { Text(label) }
+            Button(onClick = { haptics.click(); onClick() }) { Text(label) }
         }
     }
 }

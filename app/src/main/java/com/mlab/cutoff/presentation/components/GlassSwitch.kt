@@ -75,6 +75,11 @@ fun GlassSwitch(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val haptics = rememberHaptics()
+    val change = { on: Boolean ->
+        haptics.toggle(on)
+        onCheckedChange(on)
+    }
     val scope = rememberCoroutineScope()
     val travelPx = with(LocalDensity.current) { (TrackSize.width - ThumbSize.width - ThumbInset * 2).toPx() }
     val interactionSource = remember { MutableInteractionSource() }
@@ -118,7 +123,7 @@ fun GlassSwitch(
                     val target = position.value > 0.5f
                     dropped = target
                     dragging = false
-                    if (target != checked) onCheckedChange(target)
+                    if (target != checked) change(target)
                 },
             )
             .toggleable(
@@ -126,7 +131,7 @@ fun GlassSwitch(
                 interactionSource = interactionSource,
                 indication = null,
                 role = Role.Switch,
-                onValueChange = onCheckedChange,
+                onValueChange = change,
             )
     ) {
         Box(Modifier.size(SwitchSize), contentAlignment = Alignment.Center) {

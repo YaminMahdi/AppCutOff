@@ -125,9 +125,8 @@ fun HomeContent(
                 anchor = open.anchor,
                 isEnabled = {
                     when (it) {
-                        // A frozen app has to be enabled first, which takes Shizuku.
-                        AppAction.Launch -> canLaunch && (open.app.isEnabled || state.isReady)
-                        AppAction.AppInfo -> true
+                        AppAction.Launch -> canLaunch && open.app.isEnabled
+                        AppAction.AppInfo, AppAction.Remove -> true
                         AppAction.ClearCache, AppAction.ClearData, AppAction.Uninstall -> state.isReady
                     }
                 },

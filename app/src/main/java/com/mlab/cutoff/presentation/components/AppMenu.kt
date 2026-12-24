@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.FolderDelete
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.RemoveCircle
 import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -74,6 +75,7 @@ private val AppAction.label: String
         AppAction.AppInfo -> "App info"
         AppAction.ClearCache -> "Clear cache"
         AppAction.ClearData -> "Clear data"
+        AppAction.Remove -> "Remove from list"
         AppAction.Uninstall -> "Uninstall"
     }
 
@@ -83,6 +85,7 @@ private val AppAction.icon: ImageVector
         AppAction.AppInfo -> Icons.Rounded.Info
         AppAction.ClearCache -> Icons.Rounded.CleaningServices
         AppAction.ClearData -> Icons.Rounded.FolderDelete
+        AppAction.Remove -> Icons.Rounded.RemoveCircle
         AppAction.Uninstall -> Icons.Rounded.Delete
     }
 
@@ -106,6 +109,7 @@ fun GlassScope.AppMenu(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val haptics = rememberHaptics()
     var open by remember { mutableStateOf(true) }
     var confirming by remember { mutableStateOf<AppAction?>(null) }
     val progress = remember { Animatable(0f) }
@@ -122,6 +126,7 @@ fun GlassScope.AppMenu(
     fun run(action: AppAction) {
         // Taps can still land while the menu shrinks away.
         if (!open) return
+        if (action.isDestructive) haptics.confirm() else haptics.click()
         open = false
         onAction(action)
     }
@@ -158,11 +163,18 @@ fun GlassScope.AppMenu(
                     MenuItem(
                         action = item,
                         enabled = isEnabled(item),
-                        onClick = { if (item.isDestructive) confirming = item else run(item) },
+                        onClick = {
+                            if (item.isDestructive) {
+                                haptics.click()
+                                confirming = item
+                            } else {
+                                run(item)
+                            }
+                        },
                     )
                 }
             } else {
-                Confirmation(app, action, onCancel = { confirming = null }, onConfirm = { run(action) })
+                Confirmation(app, action, onCancel = { haptics.click(); confirming = null }, onConfirm = { run(action) })
             }
         }
     }

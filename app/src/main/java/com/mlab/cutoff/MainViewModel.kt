@@ -107,21 +107,15 @@ class MainViewModel : ViewModel() {
         }
     )
 
+    private fun removeFromList(app: App) =
+        setPreSelected(preSelectedApps.value.filter { it.packageName != app.packageName })
+
     /** Runs a choice from an app's menu, and reports how it went in [infoFlow]. */
     fun runAction(context: Context, app: App, action: AppAction) {
         viewModelScope.launch {
             when (action) {
-                AppAction.Launch -> {
-                    if (!app.isEnabled) {
-                        if (!app.enableApp()) {
-                            infoFlow.emit("Couldn't unfreeze ${app.name}")
-                            return@launch
-                        }
-                        setEnabled(app, true)
-                    }
-                    if (!AppPackageService.launch(context, app.packageName)) {
-                        infoFlow.emit("Couldn't open ${app.name}")
-                    }
+                AppAction.Launch -> if (!AppPackageService.launch(context, app.packageName)) {
+                    infoFlow.emit("Couldn't open ${app.name}")
                 }
 
                 AppAction.AppInfo -> AppPackageService.openAppInfo(context, app.packageName)
@@ -139,8 +133,10 @@ class MainViewModel : ViewModel() {
                     if (app.clearData()) "Cleared ${app.name}'s data" else "Couldn't clear ${app.name}'s data"
                 )
 
+                AppAction.Remove -> removeFromList(app)
+
                 AppAction.Uninstall -> if (app.uninstall()) {
-                    setPreSelected(preSelectedApps.value.filter { it.packageName != app.packageName })
+                    removeFromList(app)
                     infoFlow.emit("Uninstalled ${app.name}")
                 } else {
                     infoFlow.emit("Couldn't uninstall ${app.name}")

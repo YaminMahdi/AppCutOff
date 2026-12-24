@@ -22,12 +22,14 @@ fun AppToggleItem(
     onToggle: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val haptics = rememberHaptics()
     val coordinates = remember { arrayOfNulls<LayoutCoordinates>(1) }
     FrostedCard(
         modifier
             .onGloballyPositioned { coordinates[0] = it }
             .clip(CardShape)
             .clickable(onClickLabel = "Show options") {
+                haptics.click()
                 coordinates[0]?.takeIf { it.isAttached }?.let { onClick(it.boundsInRoot()) }
             }
     ) {

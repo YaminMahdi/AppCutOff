@@ -13,7 +13,7 @@ A disabled app can't run or appear in the launcher, but it stays installed and k
 - Lists all installed apps, including disabled ones, with separate tabs for user and system apps
 - Search by app name or package name
 - Remembers your selected apps
-- Tap an added app to launch it, open its App info, clear its cache or data, or uninstall it
+- Tap an added app to launch it, open its App info, clear its cache or data, remove it from the list, or uninstall it
 - Shows Shizuku's status, with shortcuts to install it, start it or grant permission
 - Glass design in light and dark, using your wallpaper colours on Android 12 and newer
 

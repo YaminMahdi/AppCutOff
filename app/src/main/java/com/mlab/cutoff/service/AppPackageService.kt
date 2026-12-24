@@ -98,12 +98,9 @@ object AppPackageService {
         }
     }
 
-    /** Whether the app has a screen to open. Also finds the ones of disabled apps. */
+    /** Whether the app has a screen to open, which disabled apps don't. */
     fun canLaunch(context: Context, packageName: String): Boolean {
-        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(packageName)
-        return context.packageManager
-            .queryIntentActivities(launcher, PackageManager.MATCH_DISABLED_COMPONENTS)
-            .isNotEmpty()
+        return context.packageManager.getLaunchIntentForPackage(packageName) != null
     }
 
     /** Opens the app, which has to be enabled. */

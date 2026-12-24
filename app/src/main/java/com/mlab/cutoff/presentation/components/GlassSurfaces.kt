@@ -157,6 +157,7 @@ fun GlassScope.GlassPillButton(
     enabled: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
+    val haptics = rememberHaptics()
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 1.06f else 1f, label = "press")
@@ -169,7 +170,10 @@ fun GlassScope.GlassPillButton(
                 scale = scale,
                 appearance = ButtonGlass,
             )
-            .clickable(interactionSource, indication = null, enabled = enabled, role = Role.Button, onClick = onClick),
+            .clickable(interactionSource, indication = null, enabled = enabled, role = Role.Button) {
+                haptics.click()
+                onClick()
+            },
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(

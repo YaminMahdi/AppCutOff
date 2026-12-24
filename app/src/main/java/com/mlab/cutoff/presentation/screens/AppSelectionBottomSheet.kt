@@ -54,6 +54,7 @@ import com.mlab.cutoff.presentation.components.GlassSheetEdge
 import com.mlab.cutoff.presentation.components.PanelGlass
 import com.mlab.cutoff.presentation.components.clearGlassTint
 import com.mlab.cutoff.presentation.components.prominentGlassTint
+import com.mlab.cutoff.presentation.components.rememberHaptics
 import dev.supergooey.materialglass.components.GlassButtonGroup
 import dev.supergooey.materialglass.components.GlassButtonGroupColors
 import dev.supergooey.materialglass.components.GlassButtonGroupDefaults
@@ -112,6 +113,7 @@ fun AppSelectionContent(
     onSave: (selectedApps: List<App>) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val haptics = rememberHaptics()
     // Shared by both tabs, so switching or searching never drops a selection.
     var selectedApps by remember {
         mutableStateOf(preselectedApps.map { it.packageName }.toSet())
@@ -155,7 +157,10 @@ fun AppSelectionContent(
                 }
                 TextButton(
                     enabled = selectedApps.isNotEmpty(),
-                    onClick = { selectedApps = emptySet() },
+                    onClick = {
+                        haptics.click()
+                        selectedApps = emptySet()
+                    },
                 ) {
                     Text("Clear all")
                 }
@@ -196,6 +201,7 @@ fun AppSelectionContent(
                                 app = app,
                                 isSelected = app.packageName in selectedApps,
                                 onToggle = { selected ->
+                                    haptics.toggle(selected)
                                     selectedApps =
                                         if (selected) selectedApps + app.packageName
                                         else selectedApps - app.packageName
@@ -219,7 +225,10 @@ fun AppSelectionContent(
 
                     GlassButtonGroup(
                         checked = AppTabs.indices.map { it == selectedTab },
-                        onCheckedChange = { index, _ -> selectedTab = index },
+                        onCheckedChange = { index, _ ->
+                            if (index != selectedTab) haptics.tick()
+                            selectedTab = index
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp),
