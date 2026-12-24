@@ -47,11 +47,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mlab.cutoff.model.App
 import com.mlab.cutoff.presentation.components.AppSelectionItem
+import com.mlab.cutoff.presentation.components.ButtonBlur
 import com.mlab.cutoff.presentation.components.GlassBackground
 import com.mlab.cutoff.presentation.components.GlassPillButton
 import com.mlab.cutoff.presentation.components.GlassSheetEdge
 import com.mlab.cutoff.presentation.components.PanelGlass
+import com.mlab.cutoff.presentation.components.clearGlassTint
+import com.mlab.cutoff.presentation.components.prominentGlassTint
 import dev.supergooey.materialglass.components.GlassButtonGroup
+import dev.supergooey.materialglass.components.GlassButtonGroupColors
 import dev.supergooey.materialglass.components.GlassButtonGroupDefaults
 import dev.supergooey.materialglass.components.GlassButtonSize
 import dev.supergooey.materialglass.glass.GlassScope
@@ -217,12 +221,19 @@ fun AppSelectionContent(
                             .padding(horizontal = 16.dp),
                         size = GlassButtonSize.Small,
                         role = Role.RadioButton,
-                        // Rows scroll underneath, so blur and tint enough to keep the labels readable.
-                        appearance = GlassButtonGroupDefaults.appearance(GlassButtonSize.Small).copy(blurRadius = 12.dp),
-                        tintAlpha = 0.9f,
+                        // The same glass as the Cancel and Save buttons.
+                        colors = GlassButtonGroupColors(
+                            containerColor = clearGlassTint(),
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            checkedContainerColor = prominentGlassTint(),
+                            checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                        tintAlpha = 1f,
+                        appearance = GlassButtonGroupDefaults.appearance(GlassButtonSize.Small).copy(extrusion = 5.dp, blurRadius = ButtonBlur),
                     ) { index ->
                         Text(
                             if (allApps.isEmpty()) AppTabs[index] else "${AppTabs[index]} (${appsByTab[index].size})",
+                                fontWeight = FontWeight.Bold,
                             maxLines = 1,
                         )
                     }

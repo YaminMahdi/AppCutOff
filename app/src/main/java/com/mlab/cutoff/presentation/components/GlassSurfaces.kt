@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -53,7 +54,23 @@ private val EdgeGlass = GlassAppearance(
     edgeOnly = true,
 )
 
-private val ButtonGlass = GlassAppearance(strength = 80f, aberration = 16f, blurRadius = 4.dp).sizedFor(56.dp)
+val ButtonBlur = 4.dp
+
+private val ButtonGlass = GlassAppearance(
+    bevelWidth = 14.dp,
+    extrusion = 7.dp,
+    strength = 90f,
+    aberration = 20f,
+    blurRadius = ButtonBlur,
+)
+
+/** Tint of the main button, or the selected one in a group. */
+@Composable
+fun prominentGlassTint() = MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
+
+/** Tint of the other buttons, clear enough to see what's behind. */
+@Composable
+fun clearGlassTint() = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
 
 /**
  * Soft color pools in the theme's colors, giving the glass something to bend.
@@ -145,7 +162,7 @@ fun GlassScope.GlassPillButton(
             .height(56.dp)
             .glass(
                 cornerRadius = 28.dp,
-                tint = if (prominent) colors.primary.copy(alpha = 0.8f) else colors.surface.copy(alpha = 0.6f),
+                tint = if (prominent) prominentGlassTint() else clearGlassTint(),
                 scale = scale,
                 appearance = ButtonGlass,
             )
@@ -162,7 +179,7 @@ fun GlassScope.GlassPillButton(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 icon?.let { Icon(it, contentDescription = null, modifier = Modifier.size(24.dp)) }
-                Text(text, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
             }
         }
     }
