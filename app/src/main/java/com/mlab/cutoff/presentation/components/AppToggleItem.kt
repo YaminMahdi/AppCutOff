@@ -1,6 +1,5 @@
 package com.mlab.cutoff.presentation.components
 
-import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -15,7 +14,7 @@ fun AppToggleItem(
 ) {
     FrostedCard(modifier) {
         AppInfoRow(app, dimmed = !app.isEnabled) {
-            Switch(
+            GlassSwitch(
                 checked = app.isEnabled,
                 onCheckedChange = onToggle,
                 modifier = Modifier.semantics { contentDescription = app.name }
