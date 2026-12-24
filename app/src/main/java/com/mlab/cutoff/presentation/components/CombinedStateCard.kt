@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.mlab.cutoff.service.CombinedState
 import dev.supergooey.materialglass.glass.GlassScope
 
-/** The glass header: the app's name, Shizuku's status and the next step to get it ready. */
+/** The glass header: the app's logo and name, Shizuku's status and the next step to get it ready. */
 @Composable
 fun GlassScope.CombinedStateCard(
     state: CombinedState,
@@ -51,10 +51,11 @@ fun GlassScope.CombinedStateCard(
         modifier = modifier
             .fillMaxWidth()
             .glass(cornerRadius = 32.dp, tint = colors.surface.copy(alpha = 0.6f), appearance = PanelGlass)
-            .padding(horizontal = 24.dp, vertical = 18.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(start = 18.dp, end = 24.dp, top = 18.dp, bottom = 18.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        AppLogo(52.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = "Cut Off",
