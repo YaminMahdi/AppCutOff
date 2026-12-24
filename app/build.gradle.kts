@@ -6,7 +6,9 @@ plugins {
 android {
     namespace = "com.mlab.cutoff"
     compileSdk {
-        version = release(36)
+        version = release(37) {
+            minorApiLevel = 2
+        }
     }
 
     defaultConfig {
