@@ -1,3 +1,5 @@
+<img src="design/logo.svg" alt="Cut Off logo" width="96">
+
 # Cut Off
 
 An Android app for quickly disabling and re-enabling other apps, without root.
