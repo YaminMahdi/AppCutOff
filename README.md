@@ -27,7 +27,8 @@ A disabled app can't run or appear in the launcher, but it stays installed and k
 1. Install and start Shizuku.
 2. Open Cut Off and grant it Shizuku permission.
 3. Tap **Add apps**, select apps and tap **Save**.
-4. Use the switch beside an app to disable or enable it.
+4. Use the switch beside an app to disable or enable it. Disabled apps are shown as **Frozen**.
+5. Tap an app to open its system App info page.
 
 > [!WARNING]
 > Disabling system apps can break your device. Only disable apps you recognise.

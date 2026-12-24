@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,6 +37,7 @@ import com.mlab.cutoff.presentation.components.AppToggleItem
 import com.mlab.cutoff.presentation.components.CombinedStateCard
 import com.mlab.cutoff.presentation.components.GlassBackground
 import com.mlab.cutoff.presentation.components.GlassPillButton
+import com.mlab.cutoff.service.AppPackageService
 import com.mlab.cutoff.service.CombinedState
 import com.mlab.cutoff.service.ShizukuService
 import dev.supergooey.materialglass.glass.GlassScope
@@ -51,6 +53,7 @@ fun HomeScreen(
     onToggleAppState: (App, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     var showBottomSheet by remember { mutableStateOf(false) }
     val blurRadius by animateDpAsState(if (showBottomSheet) 16.dp else 0.dp, label = "blur")
 
@@ -64,6 +67,7 @@ fun HomeScreen(
             onAddClick()
             showBottomSheet = true
         },
+        onAppClick = { AppPackageService.openAppInfo(context, it.packageName) },
         onToggleAppState = onToggleAppState,
         // Frosts the screen behind the translucent sheet (no effect below Android 12).
         modifier = modifier.blur(blurRadius),
@@ -90,6 +94,7 @@ fun HomeContent(
     onStartShizukuService: () -> Unit,
     onRequestPermission: () -> Unit,
     onAddClick: () -> Unit,
+    onAppClick: (App) -> Unit,
     onToggleAppState: (App, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -115,7 +120,11 @@ fun HomeContent(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     items(apps, key = { it.packageName }) { app ->
-                        AppToggleItem(app = app, onToggle = { onToggleAppState(app, it) })
+                        AppToggleItem(
+                            app = app,
+                            onClick = { onAppClick(app) },
+                            onToggle = { onToggleAppState(app, it) },
+                        )
                     }
                 }
             }

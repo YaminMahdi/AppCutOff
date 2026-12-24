@@ -1,6 +1,7 @@
 package com.mlab.cutoff.presentation.components
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -37,14 +39,14 @@ fun AppInfoRow(
     dimmed: Boolean = false,
     trailing: @Composable RowScope.() -> Unit,
 ) {
-    val contentColor = LocalContentColor.current.let { if (dimmed) it.copy(alpha = 0.6f) else it }
+    val contentColor = LocalContentColor.current.let { if (dimmed) it.copy(alpha = 0.8f) else it }
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppIcon(app.packageName, alpha = if (dimmed) 0.5f else 1f)
+        AppIcon(app.packageName, alpha = if (dimmed) 0.6f else 1f)
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -66,11 +68,23 @@ fun AppInfoRow(
                 overflow = TextOverflow.Ellipsis,
             )
             if (!app.isEnabled) {
-                Text(
-                    text = "Disabled",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Rounded.AcUnit,
+                        contentDescription = null,
+                        tint = frozenColor(),
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = "Frozen",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = frozenColor(),
+                    )
+                }
             }
         }
         trailing()

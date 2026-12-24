@@ -1,10 +1,13 @@
 package com.mlab.cutoff.service
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.drawable.toBitmap
@@ -81,6 +84,17 @@ object AppPackageService {
                 e.printStackTrace()
                 false
             }
+        }
+    }
+
+    /** Opens the system's App info page. */
+    fun openAppInfo(context: Context, packageName: String) {
+        try {
+            context.startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+            )
+        } catch (e: ActivityNotFoundException) {
+            e.printStackTrace()
         }
     }
 

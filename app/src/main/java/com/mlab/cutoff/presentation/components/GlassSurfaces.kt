@@ -96,6 +96,9 @@ fun GlassBackground(modifier: Modifier = Modifier, baseAlpha: Float = 1f) {
     )
 }
 
+val CardCornerRadius = 24.dp
+val CardShape = RoundedCornerShape(CardCornerRadius)
+
 /**
  * A translucent card for scrolling rows. Real glass draws above everything else in its
  * scope, so it's kept to controls that stay in place.
@@ -109,7 +112,7 @@ fun FrostedCard(
     val colors = MaterialTheme.colorScheme
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = CardShape,
         color = if (selected) colors.primaryContainer.copy(alpha = 0.8f) else colors.surface.copy(alpha = 0.55f),
         contentColor = if (selected) colors.onPrimaryContainer else colors.onSurface,
         border = BorderStroke(

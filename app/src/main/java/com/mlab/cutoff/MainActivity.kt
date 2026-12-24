@@ -9,15 +9,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mlab.cutoff.presentation.screens.HomeScreen
-import com.mlab.cutoff.service.AppPackageService
 import com.mlab.cutoff.service.CombinedState.Companion.rememberShizukuStateManager
 import com.mlab.cutoff.ui.theme.CutOffTheme
-import com.mlab.cutoff.utils.mapAsync
 
 class MainActivity : ComponentActivity() {
 
     val viewModel by viewModels<MainViewModel>()
     var loadRealData = true
+
+    override fun onResume() {
+        super.onResume()
+        // For example, coming back from the App info page.
+        viewModel.refreshPreSelected(this)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,9 +35,7 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(preSelectedApps) {
                     if (preSelectedApps.isEmpty() || !loadRealData) return@LaunchedEffect
                     loadRealData = false
-                    viewModel.updatePreSelected(preSelectedApps.mapAsync {
-                        AppPackageService.getDetailsForPackage(this@MainActivity, it.packageName)
-                    }.filterNotNull())
+                    viewModel.refreshPreSelected(this@MainActivity)
                 }
                 HomeScreen(
                     shizukuManager = shizukuManager,

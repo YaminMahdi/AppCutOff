@@ -57,6 +57,19 @@ class MainViewModel : ViewModel() {
         }
     }
 
+    /** Rereads the saved apps, which may have been changed or uninstalled outside this app. */
+    fun refreshPreSelected(context: Context) {
+        val saved = preSelectedApps.value
+        if (saved.isEmpty()) return
+        viewModelScope.launch {
+            val current = saved.mapAsync {
+                AppPackageService.getDetailsForPackage(context, it.packageName)
+            }.filterNotNull()
+            // Skip if the list was changed here in the meantime.
+            if (current != saved && preSelectedApps.value == saved) setPreSelected(current)
+        }
+    }
+
     fun getInstalledApps(context: Context) {
         loadAppsJob?.cancel()
         _installedApps.value = listOf()
