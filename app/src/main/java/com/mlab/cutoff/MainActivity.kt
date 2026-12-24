@@ -1,6 +1,7 @@
 package com.mlab.cutoff
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -32,6 +33,11 @@ class MainActivity : ComponentActivity() {
                 val shizukuState by shizukuManager.combinedState.collectAsStateWithLifecycle()
                 val preSelectedApps by viewModel.preSelectedApps.collectAsStateWithLifecycle()
                 val installedApps by viewModel.installedApps.collectAsStateWithLifecycle()
+                LaunchedEffect(Unit) {
+                    viewModel.infoFlow.collect {
+                        Toast.makeText(this@MainActivity, it, Toast.LENGTH_SHORT).show()
+                    }
+                }
                 LaunchedEffect(preSelectedApps) {
                     if (preSelectedApps.isEmpty() || !loadRealData) return@LaunchedEffect
                     loadRealData = false
@@ -50,6 +56,9 @@ class MainActivity : ComponentActivity() {
                             viewModel.enableApp(app, shizukuState)
                         else
                             viewModel.disableApp(app, shizukuState)
+                    },
+                    onAppAction = { app, action ->
+                        viewModel.runAction(this, app, action)
                     },
                     onSaveSelection = {
                         viewModel.setPreSelected(it)

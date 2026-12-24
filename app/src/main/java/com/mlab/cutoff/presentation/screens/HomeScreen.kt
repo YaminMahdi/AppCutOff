@@ -27,12 +27,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mlab.cutoff.model.App
+import com.mlab.cutoff.model.AppAction
+import com.mlab.cutoff.presentation.components.AppMenu
 import com.mlab.cutoff.presentation.components.AppToggleItem
 import com.mlab.cutoff.presentation.components.CombinedStateCard
 import com.mlab.cutoff.presentation.components.GlassBackground
@@ -51,9 +54,9 @@ fun HomeScreen(
     onAddClick: () -> Unit,
     onSaveSelection: (List<App>) -> Unit,
     onToggleAppState: (App, Boolean) -> Unit,
+    onAppAction: (App, AppAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
     var showBottomSheet by remember { mutableStateOf(false) }
     val blurRadius by animateDpAsState(if (showBottomSheet) 16.dp else 0.dp, label = "blur")
 
@@ -67,8 +70,8 @@ fun HomeScreen(
             onAddClick()
             showBottomSheet = true
         },
-        onAppClick = { AppPackageService.openAppInfo(context, it.packageName) },
         onToggleAppState = onToggleAppState,
+        onAppAction = onAppAction,
         // Frosts the screen behind the translucent sheet (no effect below Android 12).
         modifier = modifier.blur(blurRadius),
     )
@@ -94,7 +97,58 @@ fun HomeContent(
     onStartShizukuService: () -> Unit,
     onRequestPermission: () -> Unit,
     onAddClick: () -> Unit,
-    onAppClick: (App) -> Unit,
+    onToggleAppState: (App, Boolean) -> Unit,
+    onAppAction: (App, AppAction) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    var menu by remember { mutableStateOf<OpenMenu?>(null) }
+
+    // Its own scope around the whole screen, so the menu's glass bends everything under it,
+    // the other glass included.
+    GlassScope(modifier.fillMaxSize()) {
+        HomeLayout(
+            state = state,
+            apps = apps,
+            onInstallShizuku = onInstallShizuku,
+            onStartShizukuService = onStartShizukuService,
+            onRequestPermission = onRequestPermission,
+            onAddClick = onAddClick,
+            onAppClick = { app, bounds -> menu = OpenMenu(app, bounds) },
+            onToggleAppState = onToggleAppState,
+        )
+
+        menu?.let { open ->
+            val canLaunch = remember(open) { AppPackageService.canLaunch(context, open.app.packageName) }
+            AppMenu(
+                app = open.app,
+                anchor = open.anchor,
+                isEnabled = {
+                    when (it) {
+                        // A frozen app has to be enabled first, which takes Shizuku.
+                        AppAction.Launch -> canLaunch && (open.app.isEnabled || state.isReady)
+                        AppAction.AppInfo -> true
+                        AppAction.ClearCache, AppAction.ClearData, AppAction.Uninstall -> state.isReady
+                    }
+                },
+                onAction = { onAppAction(open.app, it) },
+                onClosed = { menu = null },
+            )
+        }
+    }
+}
+
+private class OpenMenu(val app: App, val anchor: Rect)
+
+@Composable
+private fun HomeLayout(
+    state: CombinedState,
+    apps: List<App>,
+    onInstallShizuku: () -> Unit,
+    onStartShizukuService: () -> Unit,
+    onRequestPermission: () -> Unit,
+    onAddClick: () -> Unit,
+    onAppClick: (app: App, bounds: Rect) -> Unit,
     onToggleAppState: (App, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -122,7 +176,7 @@ fun HomeContent(
                     items(apps, key = { it.packageName }) { app ->
                         AppToggleItem(
                             app = app,
-                            onClick = { onAppClick(app) },
+                            onClick = { bounds -> onAppClick(app, bounds) },
                             onToggle = { onToggleAppState(app, it) },
                         )
                     }

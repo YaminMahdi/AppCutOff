@@ -98,15 +98,50 @@ object AppPackageService {
         }
     }
 
-    suspend fun App.startApp(context: Context) {
-        if (!isEnabled)
-            enableApp()
-        try {
-            val launchIntent = context.packageManager.getLaunchIntentForPackage(packageName)
-                ?.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-            context.startActivity(launchIntent)
+    /** Whether the app has a screen to open. Also finds the ones of disabled apps. */
+    fun canLaunch(context: Context, packageName: String): Boolean {
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(packageName)
+        return context.packageManager
+            .queryIntentActivities(launcher, PackageManager.MATCH_DISABLED_COMPONENTS)
+            .isNotEmpty()
+    }
+
+    /** Opens the app, which has to be enabled. */
+    fun launch(context: Context, packageName: String): Boolean {
+        return try {
+            val intent = context.packageManager.getLaunchIntentForPackage(packageName) ?: return false
+            context.startActivity(intent)
+            true
         } catch (e: Exception) {
             e.printStackTrace()
+            false
         }
     }
+
+    enum class ClearCacheResult { Cleared, Failed, Unsupported }
+
+    /**
+     * Before Android 13, `pm clear` ignores `--cache-only` and deletes all of the app's data, so
+     * this only runs where the option is known to exist.
+     */
+    suspend fun App.clearCache(): ClearCacheResult = withContext(Dispatchers.IO) {
+        val exitCode = AdbService.runCommand(
+            "pm help | grep -q -e --cache-only || exit $NO_CACHE_ONLY; pm clear --user 0 --cache-only $packageName"
+        )
+        when (exitCode) {
+            0 -> ClearCacheResult.Cleared
+            NO_CACHE_ONLY -> ClearCacheResult.Unsupported
+            else -> ClearCacheResult.Failed
+        }
+    }
+
+    suspend fun App.clearData(): Boolean = withContext(Dispatchers.IO) {
+        AdbService.executeAdbCommand("pm clear --user 0 $packageName")
+    }
+
+    suspend fun App.uninstall(): Boolean = withContext(Dispatchers.IO) {
+        AdbService.executeAdbCommand("pm uninstall --user 0 $packageName")
+    }
+
+    private const val NO_CACHE_ONLY = 64
 }
