@@ -8,21 +8,23 @@ A disabled app can't run or appear in the launcher, but it stays installed and k
 
 ## Features
 
-- Lists all installed apps, including system and disabled ones
+- Lists all installed apps, including disabled ones, with separate tabs for user and system apps
 - Search by app name or package name
 - Remembers your selected apps
 - Shows Shizuku's status, with shortcuts to install it, start it or grant permission
+- Glass design in light and dark, using your wallpaper colours on Android 12 and newer
 
 ## Requirements
 
 - Android 7.0 (API 24) or newer
 - [Shizuku](https://shizuku.rikka.app/) v11 or newer, installed and running
+- Android 14 or newer for the full glass effect. Older versions show plain translucent panels.
 
 ## Usage
 
 1. Install and start Shizuku.
 2. Open Cut Off and grant it Shizuku permission.
-3. Tap **+**, select apps and tap **Save**.
+3. Tap **Add apps**, select apps and tap **Save**.
 4. Use the switch beside an app to disable or enable it.
 
 > [!WARNING]
@@ -55,4 +57,5 @@ The APK is written to `app/build/outputs/apk/debug/`. To install it on a connect
 
 ## Built with
 
-Kotlin, Jetpack Compose (Material 3), DataStore and Shizuku.
+Kotlin, Jetpack Compose (Material 3), DataStore, Shizuku and code from
+[MaterialGlass](https://github.com/Rahkeen/MaterialGlass) (MIT).
