@@ -10,19 +10,19 @@
         android:translateX="14"
         android:translateY="14">
         <path
-            android:fillColor="#DDF4FF"
+            android:fillColor="#B3E5FC"
             android:pathData="M-20,80.80L120,19.20V-20H-20Z" />
         <group>
             <clip-path android:pathData="M-20,80.80L120,19.20V-20H-20Z" />
             <path
                 android:pathData="M65.43,34.61A24,24 0 1 1 34.57,34.61"
                 android:strokeWidth="9.5"
-                android:strokeColor="#1E88E5"
+                android:strokeColor="#1976D2"
                 android:strokeLineCap="round" />
             <path
                 android:pathData="M50,22V60"
                 android:strokeWidth="9.5"
-                android:strokeColor="#1E88E5"
+                android:strokeColor="#1976D2"
                 android:strokeLineCap="round" />
         </group>
         <group>
@@ -43,7 +43,7 @@
             android:strokeColor="#FFFFFF"
             android:strokeLineCap="round" />
         <path
-            android:fillColor="#DDF4FF"
+            android:fillColor="#B3E5FC"
             android:pathData="M-20,82Q-10,76 0,82Q9,77 18,82Q26,75 35,80Q43,73 52,79Q61,73 69,80Q77,75 84,82Q92,77 100,83Q110,77 120,82V120H-20Z" />
     </group>
 </vector>
